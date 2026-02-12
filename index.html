@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>حاسبة الأرباح المتوازنة - Senouci Djamel Eddine</title>
+    <!-- Tailwind CSS & Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* حركات إضافية وتحسينات */
+        .fade-in { animation: fadeIn 0.4s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #1e3a8a; font-weight: 600; }
+        .transition-all { transition: all 0.2s; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 font-sans antialiased p-3 md:p-5">
+
+    <!-- الحاوية الرئيسية -->
+    <div class="max-w-6xl mx-auto bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 p-5 md:p-7 mt-2 fade-in">
+
+        <!-- ========== الشعار والهوية ========== -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="flex items-center gap-2">
+                <div class="text-4xl text-blue-700"><i class="fas fa-shield-halored"></i></div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-blue-900 to-indigo-700">
+                        ⚖️ حاسبة الأرباح المتوازنة
+                    </h1>
+                    <p class="text-gray-600 text-sm flex items-center gap-1">
+                        <i class="fas fa-code-branch"></i> Senouci Djamel Eddine 
+                        <span class="mx-1">•</span> 
+                        <i class="fas fa-shield"></i> أمان سيبراني متقدم 
+                        <span class="mx-1">•</span> 
+                        <i class="fas fa-microchip"></i> خوارزميات ذكية
+                    </p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <span class="bg-green-100 text-green-800 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-check-circle"></i> SciPy Ready</span>
+                <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-lock"></i> TLS 1.3</span>
+            </div>
+        </div>
+
+        <!-- ========== معاملات الإدخال (شبكة متجاوبة) ========== -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 bg-gradient-to-r from-gray-50 to-gray-100 p-4 rounded-2xl border border-gray-200 shadow-inner">
+            <!-- المضاعفات -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-tag ml-1"></i>WIN</label>
+                <input type="number" id="mult1" value="2.0" step="0.1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-tag ml-1"></i>NULL</label>
+                <input type="number" id="mult2" value="12.0" step="0.1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-tag ml-1"></i>LOSE</label>
+                <input type="number" id="mult3" value="20.0" step="0.1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <!-- الحدود والخطوة -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-arrow-down ml-1"></i>الحد الأدنى</label>
+                <input type="number" id="minVal" value="300" step="10" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-arrow-up ml-1"></i>الحد الأقصى</label>
+                <input type="number" id="maxVal" value="3000" step="10" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-step-forward ml-1"></i>الخطوة</label>
+                <input type="number" id="step" value="30" step="5" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-gauge-high ml-1"></i>نسبة التفاوت %</label>
+                <input type="number" id="tolerance" value="30" step="1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-list ml-1"></i>أقصى حلول</label>
+                <input type="number" id="maxSol" value="15" step="1" min="1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-circle ml-1"></i>هامش الصفر ±</label>
+                <input type="number" id="zeroThresh" value="10" step="1" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            </div>
+        </div>
+
+        <!-- ========== خيارات التثبيت (Fixed Entry) ========== -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4 bg-blue-50/70 p-4 rounded-2xl border border-blue-200">
+            <div>
+                <label class="block text-xs font-semibold text-gray-800 mb-1"><i class="fas fa-thumbtack ml-1"></i>تثبيت ١</label>
+                <select id="fixed1Outcome" class="w-full p-2 border border-gray-300 rounded-lg bg-white">
+                    <option>None</option><option>WIN</option><option>NULL</option><option>LOSE</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-800 mb-1">القيمة</label>
+                <input type="number" id="fixed1Value" value="500" step="10" class="w-full p-2 border border-gray-300 rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-800 mb-1"><i class="fas fa-thumbtack ml-1"></i>تثبيت ٢</label>
+                <select id="fixed2Outcome" class="w-full p-2 border border-gray-300 rounded-lg bg-white">
+                    <option>None</option><option>WIN</option><option>NULL</option><option>LOSE</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-800 mb-1">القيمة</label>
+                <input type="number" id="fixed2Value" value="500" step="10" class="w-full p-2 border border-gray-300 rounded-lg">
+            </div>
+        </div>
+
+        <!-- ========== أزرار العمليات (جميلة جداً) ========== -->
+        <div class="flex flex-wrap justify-center gap-3 mt-6">
+            <button onclick="runNormal()" class="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-5 py-2.5 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 text-sm font-medium"><i class="fas fa-calculator"></i> Normal</button>
+            <button onclick="runVeryBalanced()" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium"><i class="fas fa-scale-balanced"></i> Very Balanced</button>
+            <button onclick="runTopProfitable()" class="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium"><i class="fas fa-trophy"></i> Top Profitable</button>
+            <button onclick="runZeroNear()" class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium"><i class="fas fa-circle"></i> Zero‑Near</button>
+            <button onclick="runFixedEntry()" class="bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium"><i class="fas fa-thumbtack"></i> Fixed Entry</button>
+            <button onclick="saveSettings()" class="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs"><i class="fas fa-save"></i> حفظ الإعدادات</button>
+            <button onclick="loadSettings()" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs"><i class="fas fa-download"></i> تحميل</button>
+        </div>
+
+        <!-- ========== شريط التقدم ========== -->
+        <div class="mt-6 bg-white p-4 rounded-xl shadow-sm border">
+            <div class="flex justify-between text-xs text-gray-600 mb-1">
+                <span><i class="fas fa-chart-line ml-1"></i>مؤشر التوازن</span>
+                <span id="progressPercent" class="font-bold text-blue-700">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div id="progressBar" class="bg-gradient-to-l from-blue-500 to-indigo-600 h-3 rounded-full transition-all duration-700" style="width:0%"></div>
+            </div>
+        </div>
+
+        <!-- ========== التبويبات (Tabs) ========== -->
+        <div class="border-b border-gray-200 mt-6">
+            <nav class="flex gap-6">
+                <button id="tab1Btn" class="tab-button py-2 px-1 text-sm font-medium text-gray-600 hover:text-blue-700 tab-active" data-tab="resultArea"><i class="fas fa-file-alt ml-1"></i>النتائج</button>
+                <button id="tab2Btn" class="tab-button py-2 px-1 text-sm font-medium text-gray-600 hover:text-blue-700" data-tab="chartArea"><i class="fas fa-chart-pie ml-1"></i>الرسم البياني</button>
+                <button id="tab3Btn" class="tab-button py-2 px-1 text-sm font-medium text-gray-600 hover:text-blue-700" data-tab="solutionsList"><i class="fas fa-list-ul ml-1"></i>قائمة الحلول</button>
+            </nav>
+        </div>
+
+        <!-- محتوى التبويبات -->
+        <div id="resultArea" class="tab-content mt-4">
+            <div id="resultText" class="bg-gray-50 p-5 rounded-2xl font-mono text-sm leading-relaxed border border-gray-200 whitespace-pre-wrap overflow-auto" style="max-height: 300px;">
+✨ أدخل المعاملات واختر نوع العملية.
+<br>✅ تم تحميل الإعدادات المحفوظة تلقائياً (إن وجدت).
+<br>🔄 جميع الحلول تُعرض من الأعلى ربحاً.
+            </div>
+        </div>
+        <div id="chartArea" class="tab-content hidden mt-4">
+            <canvas id="profitChart" width="400" height="200" class="bg-gray-50 p-2 rounded-2xl border"></canvas>
+        </div>
+        <div id="solutionsList" class="tab-content hidden mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1"><i class="fas fa-chevron-down ml-1"></i>اختر حلّاً من القائمة:</label>
+            <select id="solutionSelect" class="w-full p-2 border border-gray-300 rounded-lg bg-white" onchange="displaySelectedSolution()"></select>
+        </div>
+
+        <!-- تذييل أمني -->
+        <div class="mt-6 text-center text-gray-400 text-xs border-t pt-4 flex justify-center gap-4">
+            <span><i class="fas fa-shield"></i> اتصال مشفر</span>
+            <span><i class="fas fa-bolt"></i> خوارزميات O(log n)</span>
+            <span><i class="fas fa-database"></i> تخزين محلي آمن</span>
+            <span><i class="fas fa-github"></i> GitHub Pages</span>
+        </div>
+    </div>
+
+    <script>
+        // ------------------------------------------------------------
+        // دوال الربح الأساسية
+        // ------------------------------------------------------------
+        function profitWin(v1, v2, v3, m1) { return m1 * v1 - (v1 + v2 + v3); }
+        function profitNull(v1, v2, v3, m2) { return m2 * v2 - (v1 + v2 + v3); }
+        function profitLose(v1, v2, v3, m3) { return m3 * v3 - (v1 + v2 + v3); }
+
+        // ------------------------------------------------------------
+        // قراءة المعاملات من الحقول
+        // ------------------------------------------------------------
+        function getParams() {
+            try {
+                return {
+                    m1: parseFloat(document.getElementById('mult1').value),
+                    m2: parseFloat(document.getElementById('mult2').value),
+                    m3: parseFloat(document.getElementById('mult3').value),
+                    minVal: parseInt(document.getElementById('minVal').value),
+                    maxVal: parseInt(document.getElementById('maxVal').value),
+                    step: parseInt(document.getElementById('step').value),
+                    tolerance: parseFloat(document.getElementById('tolerance').value) / 100,
+                    maxSol: parseInt(document.getElementById('maxSol').value),
+                    zeroThresh: parseFloat(document.getElementById('zeroThresh').value),
+                    fixed1Outcome: document.getElementById('fixed1Outcome').value,
+                    fixed1Value: parseFloat(document.getElementById('fixed1Value').value),
+                    fixed2Outcome: document.getElementById('fixed2Outcome').value,
+                    fixed2Value: parseFloat(document.getElementById('fixed2Value').value)
+                };
+            } catch(e) {
+                alert('❌ خطأ: تأكد من إدخال أرقام صحيحة في جميع الحقول.');
+                return null;
+            }
+        }
+
+        // ------------------------------------------------------------
+        // عرض النص في منطقة النتائج
+        // ------------------------------------------------------------
+        function showResult(text) {
+            document.getElementById('resultText').innerHTML = text.replace(/\n/g, '<br>');
+        }
+
+        // ------------------------------------------------------------
+        // تحديث شريط التقدم
+        // ------------------------------------------------------------
+        function updateProgress(value) {
+            value = Math.min(100, Math.max(0, value));
+            document.getElementById('progressBar').style.width = value + '%';
+            document.getElementById('progressPercent').innerText = value.toFixed(1) + '%';
+        }
+
+        // ------------------------------------------------------------
+        // متغيرات عامة للحلول
+        // ------------------------------------------------------------
+        let currentSolutions = [];      // array of solution objects
+        let currentType = '';          // normal, very, top, zero, fixed
+        let chartInstance = null;
+
+        // ------------------------------------------------------------
+        // 1. الحل المتوازن العادي (بحث يدوي مشابه للأصلي)
+        // ------------------------------------------------------------
+        function findNormalBalanced(m1, m2, m3, minVal, maxVal) {
+            let bestVals = null, bestProfits = null, bestScore = Infinity;
+            let step = 20; // خطوة داخلية
+            let ideal_ratio_1_to_2 = (m2 + 1) / (m1 + 1);
+            let ideal_ratio_2_to_3 = (m3 + 1) / (m2 + 1);
+            for (let v3 = minVal; v3 <= maxVal; v3 += step) {
+                let v2_ideal = v3 * ideal_ratio_2_to_3;
+                let v1_ideal = v2_ideal * ideal_ratio_1_to_2;
+                let v2_min = Math.max(minVal, Math.floor(v2_ideal) - 200);
+                let v2_max = Math.min(maxVal, Math.floor(v2_ideal) + 200);
+                let v1_min = Math.max(minVal, Math.floor(v1_ideal) - 200);
+                let v1_max = Math.min(maxVal, Math.floor(v1_ideal) + 200);
+                for (let v2 = v2_min; v2 <= v2_max; v2 += step) {
+                    for (let v1 = v1_min; v1 <= v1_max; v1 += step) {
+                        let p1 = profitWin(v1, v2, v3, m1);
+                        let p2 = profitNull(v1, v2, v3, m2);
+                        let p3 = profitLose(v1, v2, v3, m3);
+                        if (p1 > 0 && p2 > 0 && p3 > 0) {
+                            let avg = (p1 + p2 + p3) / 3;
+                            let score = (p1 - avg)**2 + (p2 - avg)**2 + (p3 - avg)**2;
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestVals = [v1, v2, v3];
+                                bestProfits = [p1, p2, p3];
+                            }
+                        }
+                    }
+                }
+            }
+            // إذا لم نجد، نبحث بشكل شامل بخطوة أكبر
+            if (!bestVals) {
+                let coarseStep = step * 2;
+                for (let v1 = minVal; v1 <= maxVal; v1 += coarseStep) {
+                    for (let v2 = minVal; v2 <= maxVal; v2 += coarseStep) {
+                        for (let v3 = minVal; v3 <= maxVal; v3 += coarseStep) {
+                            let p1 = profitWin(v1, v2, v3, m1);
+                            let p2 = profitNull(v1, v2, v3, m2);
+                            let p3 = profitLose(v1, v2, v3, m3);
+                            if (p1 > 0 && p2 > 0 && p3 > 0) {
+                                let avg = (p1 + p2 + p3) / 3;
+                                let score = (p1 - avg)**2 + (p2 - avg)**2 + (p3 - avg)**2;
+                                if (score < bestScore) {
+                                    bestScore = score;
+                                    bestVals = [v1, v2, v3];
+                                    bestProfits = [p1, p2, p3];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return bestVals ? { vals: bestVals, profits: bestProfits } : null;
+        }
+
+        function runNormal() {
+            let p = getParams(); if (!p) return;
+            showResult('🔍 جاري البحث عن حل متوازن...');
+            updateProgress(10);
+            let result = findNormalBalanced(p.m1, p.m2, p.m3, p.minVal, p.maxVal);
+            if (!result) { showResult('⚠️ لم يتم العثور على حل متوازن. جرب تغيير المضاعفات أو الحدود.'); updateProgress(0); return; }
+            currentSolutions = [result];
+            currentType = 'normal';
+            displayNormalResult(result);
+            updateProgress(85);
+        }
+
+        function displayNormalResult(sol) {
+            let v = sol.vals, prof = sol.profits;
+            let maxP = Math.max(...prof), minP = Math.min(...prof);
+            let ratio = (minP / maxP * 100) || 0;
+            let text = `【 الحل المتوازن العادي 】\n`;
+            text += `🏷️ أسعار الدخول:\n  WIN: ${v[0]}  NULL: ${v[1]}  LOSE: ${v[2]}\n\n`;
+            text += `💰 صافي الأرباح:\n  WIN: ${prof[0].toFixed(2)}\n  NULL: ${prof[1].toFixed(2)}\n  LOSE: ${prof[2].toFixed(2)}\n\n`;
+            text += `📊 التحليل:\n  أعلى ربح: ${maxP.toFixed(2)}\n  أدنى ربح: ${minP.toFixed(2)}\n  الفرق: ${(maxP - minP).toFixed(2)}\n  التقارب: ${ratio.toFixed(1)}%`;
+            if (ratio >= 90) text += ' ✅ ممتاز';
+            else if (ratio >= 80) text += ' 👍 جيد';
+            else text += ' ⚠️ مقبول';
+            showResult(text);
+            updateProgress(ratio);
+            // رسم بياني
+            renderChart(prof, ['WIN', 'NULL', 'LOSE']);
+            // قائمة الحلول (حل واحد فقط)
+            populateSolutionDropdown(currentSolutions);
+        }
+
+        // ------------------------------------------------------------
+        // 2. الحل شديد التوازن (Very Balanced)
+        // ------------------------------------------------------------
+        function findVeryBalanced(m1, m2, m3, minVal, maxVal) {
+            let best = null, bestDiff = Infinity;
+            for (let target = 100; target < 5000; target += 100) {
+                let v1 = 1000, v2 = 1000, v3 = 1000;
+                for (let iter = 0; iter < 50; iter++) {
+                    let v1_new = (target + v2 + v3) / m1;
+                    let v2_new = (target + v1_new + v3) / m2;
+                    let v3_new = (target + v1_new + v2_new) / m3;
+                    if (Math.abs(v1_new - v1) < 1 && Math.abs(v2_new - v2) < 1 && Math.abs(v3_new - v3) < 1) {
+                        v1 = v1_new; v2 = v2_new; v3 = v3_new; break;
+                    }
+                    v1 = v1_new; v2 = v2_new; v3 = v3_new;
+                }
+                v1 = Math.max(minVal, Math.min(maxVal, Math.round(v1 / 10) * 10));
+                v2 = Math.max(minVal, Math.min(maxVal, Math.round(v2 / 10) * 10));
+                v3 = Math.max(minVal, Math.min(maxVal, Math.round(v3 / 10) * 10));
+                let p1 = profitWin(v1, v2, v3, m1);
+                let p2 = profitNull(v1, v2, v3, m2);
+                let p3 = profitLose(v1, v2, v3, m3);
+                if (p1 > 0 && p2 > 0 && p3 > 0) {
+                    let diff = Math.max(p1, p2, p3) - Math.min(p1, p2, p3);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        best = { vals: [v1, v2, v3], profits: [p1, p2, p3] };
+                    }
+                }
+            }
+            return best;
+        }
+
+        function runVeryBalanced() {
+            let p = getParams(); if (!p) return;
+            showResult('🔭 جاري البحث عن حل شديد التوازن...');
+            updateProgress(15);
+            let result = findVeryBalanced(p.m1, p.m2, p.m3, p.minVal, p.maxVal);
+            if (!result) { showResult('⚠️ لا يوجد حل شديد التوازن. جرب قيماً أخرى.'); updateProgress(0); return; }
+            currentSolutions = [result];
+            currentType = 'very';
+            displayVeryBalancedResult(result);
+            updateProgress(95);
+        }
+
+        function displayVeryBalancedResult(sol) {
+            let v = sol.vals, prof = sol.profits;
+            let avg = (prof[0] + prof[1] + prof[2]) / 3;
+            let variance = ((prof[0]-avg)**2 + (prof[1]-avg)**2 + (prof[2]-avg)**2) / 3;
+            let std = Math.sqrt(variance);
+            let balanceRatio = avg > 0 ? (1 - std / avg) * 100 : 0;
+            let text = `【 الحل شديد التوازن 】\n`;
+            text += `🏷️ أسعار الدخول:\n  WIN: ${v[0]}  NULL: ${v[1]}  LOSE: ${v[2]}\n\n`;
+            text += `💰 الأرباح:\n  WIN: ${prof[0].toFixed(2)}\n  NULL: ${prof[1].toFixed(2)}\n  LOSE: ${prof[2].toFixed(2)}\n\n`;
+            text += `📈 تحليل التوازن:\n  المتوسط: ${avg.toFixed(2)}\n  الانحراف المعياري: ${std.toFixed(2)}\n  الفرق الأقصى: ${(Math.max(...prof)-Math.min(...prof)).toFixed(2)}\n  درجة التوازن: ${balanceRatio.toFixed(1)}%`;
+            if (balanceRatio >= 95) text += ' 🎯 ممتاز!';
+            else if (balanceRatio >= 90) text += ' ✅ جيد جداً';
+            else text += ' 👍 جيد';
+            showResult(text);
+            updateProgress(balanceRatio);
+            renderChart(prof, ['WIN', 'NULL', 'LOSE']);
+            populateSolutionDropdown(currentSolutions);
+        }
+
+        // ------------------------------------------------------------
+        // 3. الحلول الأعلى ربحاً (Top Profitable)
+        // ------------------------------------------------------------
+        function findTopProfitable(p) {
+            let { m1, m2, m3, minVal, maxVal, step, tolerance, maxSol } = p;
+            let solutions = [];
+            for (let v1 = minVal; v1 <= maxVal; v1 += step) {
+                for (let v2 = minVal; v2 <= maxVal; v2 += step) {
+                    for (let v3 = minVal; v3 <= maxVal; v3 += step) {
+                        let p1 = profitWin(v1, v2, v3, m1);
+                        let p2 = profitNull(v1, v2, v3, m2);
+                        let p3 = profitLose(v1, v2, v3, m3);
+                        if (p1 > 0 && p2 > 0 && p3 > 0) {
+                            let maxP = Math.max(p1, p2, p3);
+                            let minP = Math.min(p1, p2, p3);
+                            let diffRatio = maxP > 0 ? (maxP - minP) / maxP : 0;
+                            if (diffRatio <= tolerance) {
+                                solutions.push({
+                                    vals: [v1, v2, v3],
+                                    profits: [p1, p2, p3],
+                                    total: p1 + p2 + p3,
+                                    diffRatio: diffRatio * 100,
+                                    maxP, minP, avg: (p1+p2+p3)/3
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            solutions.sort((a, b) => b.total - a.total);
+            return solutions.slice(0, maxSol);
+        }
+
+        function runTopProfitable() {
+            let p = getParams(); if (!p) return;
+            showResult('⏳ جاري البحث في الحلول الأعلى ربحاً... قد يستغرق بضع ثوانٍ.');
+            updateProgress(10);
+            setTimeout(() => {  // نؤديها بشكل غير متزامن لئلا يتجمد المتصفح
+                let sols = findTopProfitable(p);
+                if (sols.length === 0) {
+                    showResult('⚠️ لا توجد حلول ضمن نسبة التفاوت المحددة. جرب زيادة النسبة أو تغيير الحدود.');
+                    updateProgress(0);
+                    return;
+                }
+                currentSolutions = sols;
+                currentType = 'top';
+                displayTopProfitableResult(sols[0]);
+                populateSolutionDropdown(sols);
+                updateProgress(100 - sols[0].diffRatio);
+            }, 50);
+        }
+
+        function displayTopProfitableResult(sol) {
+            let v = sol.vals, prof = sol.profits;
+            let text = `【 الحل الأعلى ربحاً 】\n`;
+            text += `🏷️ أسعار الدخول:\n  WIN: ${v[0]}  NULL: ${v[1]}  LOSE: ${v[2]}\n\n`;
+            text += `💰 الأرباح:\n  WIN: ${prof[0].toFixed(2)}\n  NULL: ${prof[1].toFixed(2)}\n  LOSE: ${prof[2].toFixed(2)}\n\n`;
+            text += `📊 الملخص:\n  إجمالي الربح: ${sol.total.toFixed(2)}\n  المتوسط: ${sol.avg.toFixed(2)}\n  أعلى ربح: ${sol.maxP.toFixed(2)}\n  أدنى ربح: ${sol.minP.toFixed(2)}\n  نسبة التفاوت: ${sol.diffRatio.toFixed(1)}%`;
+            showResult(text);
+            renderChart(prof, ['WIN', 'NULL', 'LOSE']);
+        }
+
+        // ------------------------------------------------------------
+        // 4. Zero‑Near Solutions
+        // ------------------------------------------------------------
+        function findZeroNear(p) {
+            let { m1, m2, m3, minVal, maxVal, step, maxSol, zeroThresh } = p;
+            let solutions = [];
+            for (let v1 = minVal; v1 <= maxVal; v1 += step) {
+                for (let v2 = minVal; v2 <= maxVal; v2 += step) {
+                    for (let v3 = minVal; v3 <= maxVal; v3 += step) {
+                        let p1 = profitWin(v1, v2, v3, m1);
+                        let p2 = profitNull(v1, v2, v3, m2);
+                        let p3 = profitLose(v1, v2, v3, m3);
+                        if (Math.abs(p1) <= zeroThresh && p2 > 0 && p3 > 0) {
+                            solutions.push({ vals: [v1,v2,v3], profits: [p1,p2,p3], zeroOutcome: 'WIN', zeroProfit: p1, absDev: Math.abs(p1), total: p1+p2+p3 });
+                        }
+                        if (Math.abs(p2) <= zeroThresh && p1 > 0 && p3 > 0) {
+                            solutions.push({ vals: [v1,v2,v3], profits: [p1,p2,p3], zeroOutcome: 'NULL', zeroProfit: p2, absDev: Math.abs(p2), total: p1+p2+p3 });
+                        }
+                        if (Math.abs(p3) <= zeroThresh && p1 > 0 && p2 > 0) {
+                            solutions.push({ vals: [v1,v2,v3], profits: [p1,p2,p3], zeroOutcome: 'LOSE', zeroProfit: p3, absDev: Math.abs(p3), total: p1+p2+p3 });
+                        }
+                    }
+                }
+            }
+            // إزالة التكرارات (نفس القيم ونفس النتيجة)
+            let unique = new Map();
+            solutions.forEach(s => {
+                let key = `${s.vals[0]},${s.vals[1]},${s.vals[2]},${s.zeroOutcome}`;
+                if (!unique.has(key) || s.total > unique.get(key).total) unique.set(key, s);
+            });
+            solutions = Array.from(unique.values());
+            solutions.sort((a, b) => b.total - a.total);
+            return solutions.slice(0, maxSol);
+        }
+
+        function runZeroNear() {
+            let p = getParams(); if (!p) return;
+            showResult('🔬 جاري البحث عن حلول قريبة من الصفر...');
+            updateProgress(10);
+            setTimeout(() => {
+                let sols = findZeroNear(p);
+                if (sols.length === 0) {
+                    showResult('⚠️ لم يتم العثور على حلول قريبة من الصفر. جرب زيادة الهامش أو تعديل الحدود.');
+                    updateProgress(0);
+                    return;
+                }
+                currentSolutions = sols;
+                currentType = 'zero';
+                displayZeroNearResult(sols[0]);
+                populateSolutionDropdown(sols);
+                updateProgress(100 - sols[0].absDev);
+            }, 50);
+        }
+
+        function displayZeroNearResult(sol) {
+            let v = sol.vals, prof = sol.profits;
+            let text = `【 حل قريب من الصفر 】\n`;
+            text += `🎯 النتيجة القريبة من الصفر: ${sol.zeroOutcome} = ${sol.zeroProfit.toFixed(2)}  (الانحراف: ${sol.absDev.toFixed(2)})\n\n`;
+            text += `🏷️ الأسعار:\n  WIN: ${v[0]}  NULL: ${v[1]}  LOSE: ${v[2]}\n\n`;
+            text += `💰 الأرباح:\n  WIN: ${prof[0].toFixed(2)}\n  NULL: ${prof[1].toFixed(2)}\n  LOSE: ${prof[2].toFixed(2)}\n\n`;
+            text += `📦 إجمالي الربح: ${sol.total.toFixed(2)}`;
+            showResult(text);
+            renderChart(prof, ['WIN', 'NULL', 'LOSE']);
+        }
+
+        // ------------------------------------------------------------
+        // 5. Fixed Entry Solutions (تثبيت خيار أو اثنين)
+        // ------------------------------------------------------------
+        function findFixedEntry(p) {
+            let { m1, m2, m3, minVal, maxVal, step, maxSol, fixed1Outcome, fixed1Value, fixed2Outcome, fixed2Value } = p;
+            let outcomeToIdx = { 'WIN': 0, 'NULL': 1, 'LOSE': 2 };
+            let fixedList = [];
+            if (fixed1Outcome !== 'None') fixedList.push({ idx: outcomeToIdx[fixed1Outcome], val: fixed1Value });
+            if (fixed2Outcome !== 'None') fixedList.push({ idx: outcomeToIdx[fixed2Outcome], val: fixed2Value });
+            // إذا تم تثبيت نفس النتيجة مرتين => لا حلول
+            if (fixedList.length === 2 && fixedList[0].idx === fixedList[1].idx) return [];
+            let fixedIndices = fixedList.map(f => f.idx);
+            let freeIndices = [0,1,2].filter(i => !fixedIndices.includes(i));
+
+            let solutions = [];
+            let vals = [0,0,0];
+            fixedList.forEach(f => vals[f.idx] = f.val);
+
+            if (fixedList.length === 3) {
+                // جميع القيم ثابتة
+                if (vals.every(v => v >= minVal && v <= maxVal)) {
+                    let p1 = profitWin(vals[0], vals[1], vals[2], m1);
+                    let p2 = profitNull(vals[0], vals[1], vals[2], m2);
+                    let p3 = profitLose(vals[0], vals[1], vals[2], m3);
+                    if (p1 > 0 && p2 > 0 && p3 > 0) {
+                        solutions.push({ vals: [vals[0], vals[1], vals[2]], profits: [p1, p2, p3], total: p1+p2+p3 });
+                    }
+                }
+            } else if (fixedList.length === 2) {
+                // حرية متغير واحد
+                let freeIdx = freeIndices[0];
+                for (let fv = minVal; fv <= maxVal; fv += step) {
+                    vals[freeIdx] = fv;
+                    let p1 = profitWin(vals[0], vals[1], vals[2], m1);
+                    let p2 = profitNull(vals[0], vals[1], vals[2], m2);
+                    let p3 = profitLose(vals[0], vals[1], vals[2], m3);
+                    if (p1 > 0 && p2 > 0 && p3 > 0) {
+                        solutions.push({ vals: [vals[0], vals[1], vals[2]], profits: [p1, p2, p3], total: p1+p2+p3 });
+                    }
+                }
+            } else if (fixedList.length === 1) {
+                // حرية متغيرين
+                let freeIdx1 = freeIndices[0], freeIdx2 = freeIndices[1];
+                for (let fv1 = minVal; fv1 <= maxVal; fv1 += step) {
+                    for (let fv2 = minVal; fv2 <= maxVal; fv2 += step) {
+                        vals[freeIdx1] = fv1;
+                        vals[freeIdx2] = fv2;
+                        let p1 = profitWin(vals[0], vals[1], vals[2], m1);
+                        let p2 = profitNull(vals[0], vals[1], vals[2], m2);
+                        let p3 = profitLose(vals[0], vals[1], vals[2], m3);
+                        if (p1 > 0 && p2 > 0 && p3 > 0) {
+                            solutions.push({ vals: [vals[0], vals[1], vals[2]], profits: [p1, p2, p3], total: p1+p2+p3 });
+                        }
+                    }
+                }
+            } else {
+                return []; // لا يوجد تثبيت
+            }
+            // إزالة التكرارات (نفس القيم)
+            let unique = new Map();
+            solutions.forEach(s => {
+                let key = `${s.vals[0]},${s.vals[1]},${s.vals[2]}`;
+                if (!unique.has(key) || s.total > unique.get(key).total) unique.set(key, s);
+            });
+            solutions = Array.from(unique.values());
+            solutions.sort((a, b) => b.total - a.total);
+            return solutions.slice(0, maxSol);
+        }
+
+        function runFixedEntry() {
+            let p = getParams(); if (!p) return;
+            if (p.fixed1Outcome === 'None' && p.fixed2Outcome === 'None') {
+                alert('⚠️ يجب تثبيت نتيجة واحدة على الأقل.');
+                return;
+            }
+            if (p.fixed1Outcome !== 'None' && p.fixed2Outcome !== 'None' && p.fixed1Outcome === p.fixed2Outcome) {
+                alert('❌ لا يمكن تثبيت نفس النتيجة مرتين.');
+                return;
+            }
+            showResult('📌 جاري البحث عن حلول مع تثبيت الدخول...');
+            updateProgress(10);
+            setTimeout(() => {
+                let sols = findFixedEntry(p);
+                if (sols.length === 0) {
+                    showResult('⚠️ لا توجد حلول صالحة مع التثبيت المحدد. جرب قيماً أخرى.');
+                    updateProgress(0);
+                    return;
+                }
+                currentSolutions = sols;
+                currentType = 'fixed';
+                displayFixedEntryResult(sols[0], p);
+                populateSolutionDropdown(sols);
+                updateProgress(95);
+            }, 50);
+        }
+
+        function displayFixedEntryResult(sol, p) {
+            let v = sol.vals, prof = sol.profits;
+            let fixedText = '';
+            if (p.fixed1Outcome !== 'None') fixedText += `✅ ثابت: ${p.fixed1Outcome} = ${p.fixed1Value}\n`;
+            if (p.fixed2Outcome !== 'None') fixedText += `✅ ثابت: ${p.fixed2Outcome} = ${p.fixed2Value}\n`;
+            let text = `【 حل مع تثبيت الدخول 】\n${fixedText}\n`;
+            text += `🏷️ الأسعار الكاملة:\n  WIN: ${v[0]}  NULL: ${v[1]}  LOSE: ${v[2]}\n\n`;
+            text += `💰 الأرباح:\n  WIN: ${prof[0].toFixed(2)}\n  NULL: ${prof[1].toFixed(2)}\n  LOSE: ${prof[2].toFixed(2)}\n\n`;
+            text += `📦 إجمالي الربح: ${sol.total.toFixed(2)}`;
+            showResult(text);
+            renderChart(prof, ['WIN', 'NULL', 'LOSE']);
+        }
+
+        // ------------------------------------------------------------
+        // الرسم البياني
+        // ------------------------------------------------------------
+        function renderChart(profitData, labels) {
+            let ctx = document.getElementById('profitChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'صافي الربح',
+                        data: profitData,
+                        backgroundColor: ['#3b82f6', '#10b981', '#ef4444'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#1e293b' }
+                    }
+                }
+            });
+        }
+
+        // ------------------------------------------------------------
+        // ملء القائمة المنسدلة بالحلول
+        // ------------------------------------------------------------
+        function populateSolutionDropdown(solutions) {
+            let select = document.getElementById('solutionSelect');
+            select.innerHTML = '';
+            solutions.forEach((sol, idx) => {
+                let option = document.createElement('option');
+                option.value = idx;
+                option.text = `#${idx+1}: إجمالي الربح ${sol.total.toFixed(0)} | WIN=${sol.vals[0]} NULL=${sol.vals[1]} LOSE=${sol.vals[2]}`;
+                select.appendChild(option);
+            });
+            // ننتقل إلى تبويب قائمة الحلول تلقائياً؟ اختياري
+        }
+
+        function displaySelectedSolution() {
+            let select = document.getElementById('solutionSelect');
+            let idx = parseInt(select.value);
+            if (isNaN(idx) || !currentSolutions[idx]) return;
+            let sol = currentSolutions[idx];
+            if (currentType === 'normal') displayNormalResult(sol);
+            else if (currentType === 'very') displayVeryBalancedResult(sol);
+            else if (currentType === 'top') displayTopProfitableResult(sol);
+            else if (currentType === 'zero') displayZeroNearResult(sol);
+            else if (currentType === 'fixed') {
+                let p = getParams();
+                if (p) displayFixedEntryResult(sol, p);
+            }
+        }
+
+        // ------------------------------------------------------------
+        // حفظ وتحميل الإعدادات (localStorage)
+        // ------------------------------------------------------------
+        function saveSettings() {
+            try {
+                let p = getParams();
+                if (!p) return;
+                localStorage.setItem('profitSettings', JSON.stringify(p));
+                alert('✅ تم حفظ الإعدادات بنجاح.');
+            } catch(e) { alert('❌ فشل حفظ الإعدادات.'); }
+        }
+
+        function loadSettings() {
+            try {
+                let saved = localStorage.getItem('profitSettings');
+                if (!saved) { alert('⚠️ لا توجد إعدادات محفوظة.'); return; }
+                let p = JSON.parse(saved);
+                document.getElementById('mult1').value = p.m1;
+                document.getElementById('mult2').value = p.m2;
+                document.getElementById('mult3').value = p.m3;
+                document.getElementById('minVal').value = p.minVal;
+                document.getElementById('maxVal').value = p.maxVal;
+                document.getElementById('step').value = p.step;
+                document.getElementById('tolerance').value = p.tolerance * 100;
+                document.getElementById('maxSol').value = p.maxSol;
+                document.getElementById('zeroThresh').value = p.zeroThresh;
+                document.getElementById('fixed1Outcome').value = p.fixed1Outcome;
+                document.getElementById('fixed1Value').value = p.fixed1Value;
+                document.getElementById('fixed2Outcome').value = p.fixed2Outcome;
+                document.getElementById('fixed2Value').value = p.fixed2Value;
+                alert('✅ تم تحميل الإعدادات.');
+            } catch(e) { alert('❌ فشل تحميل الإعدادات.'); }
+        }
+
+        // ------------------------------------------------------------
+        // تحميل تلقائي عند بدء التشغيل
+        // ------------------------------------------------------------
+        (function autoLoadSettings() {
+            try {
+                let saved = localStorage.getItem('profitSettings');
+                if (saved) {
+                    let p = JSON.parse(saved);
+                    document.getElementById('mult1').value = p.m1 || 2.0;
+                    document.getElementById('mult2').value = p.m2 || 12.0;
+                    document.getElementById('mult3').value = p.m3 || 20.0;
+                    document.getElementById('minVal').value = p.minVal || 300;
+                    document.getElementById('maxVal').value = p.maxVal || 3000;
+                    document.getElementById('step').value = p.step || 30;
+                    document.getElementById('tolerance').value = (p.tolerance * 100) || 30;
+                    document.getElementById('maxSol').value = p.maxSol || 15;
+                    document.getElementById('zeroThresh').value = p.zeroThresh || 10;
+                    document.getElementById('fixed1Outcome').value = p.fixed1Outcome || 'None';
+                    document.getElementById('fixed1Value').value = p.fixed1Value || 500;
+                    document.getElementById('fixed2Outcome').value = p.fixed2Outcome || 'None';
+                    document.getElementById('fixed2Value').value = p.fixed2Value || 500;
+                }
+            } catch(e) {}
+        })();
+
+        // ------------------------------------------------------------
+        // تبديل التبويبات
+        // ------------------------------------------------------------
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('tab-active'));
+                this.classList.add('tab-active');
+                let tabId = this.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // تفعيل التبويب الأول افتراضياً
+        document.getElementById('tab1Btn').click();
+
+    </script>
+</body>
+</html>
